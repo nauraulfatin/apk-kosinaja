@@ -178,7 +178,7 @@ class KamarController extends Controller
                 }
             }
 
-            DB::transaction(function () use (
+            DB::transaction(function () use ( 
                 $kostId,
                 $d,
                 $fotoPaths,

@@ -15,14 +15,14 @@ class KelolaKamarTest extends TestCase //menampung pengujian data kamar
 {
     use RefreshDatabase; //bisa digunakan di data lain
 
-    protected function setUp(): void //kondisi awal sebelum test dijalankan 
+    protected function setUp(): void //penyimpanan foto
     {
         parent::setUp();
 
         Storage::fake('public');
     }
 
-    private function buatDataKamar(): array // data dummy untuk pengujian kamar
+    private function buatDataKamar(): array // data dummy 
     {
         $admin = User::create([ //tabel baru
             'username' => 'admin_jelita',
@@ -41,7 +41,7 @@ class KelolaKamarTest extends TestCase //menampung pengujian data kamar
             'deskripsi' => 'Kos nyaman',
             'foto_kost' => [],
             'lokasi' => 'https://maps.google.com/',
-            'id_user' => $admin->id,
+            'id_user' => $admin->id, //dihubungkan dengan admin yg dibuat diatas
         ]);
 
         $fasilitas = collect([
@@ -69,7 +69,7 @@ class KelolaKamarTest extends TestCase //menampung pengujian data kamar
         );
     }
 
-    private function dataKamar($fasilitas, array $tambahan = []): array
+    private function dataKamar($fasilitas, array $tambahan = []): array //menyiapkan data kamar untuk pengujian
     {
         return array_merge([ // data kamar diubah sesuai kebutuhan (digabungkan)
             'nama_kamar' => 'Kamar Jelita',
@@ -77,7 +77,7 @@ class KelolaKamarTest extends TestCase //menampung pengujian data kamar
             'ukuran_kamar' => '3x3 meter',
             'fasilitas' => $fasilitas->pluck('id_fasilitas')->toArray(),
             'foto_kamar' => [
-                $this->fotoPngValid(), //dlm bentuk array
+                $this->fotoPngValid(), 
             ],
         ], $tambahan);
     }
@@ -97,16 +97,16 @@ class KelolaKamarTest extends TestCase //menampung pengujian data kamar
         $response->assertSessionHas( //pesan berhasil
             'success',
             'Kamar berhasil ditambahkan.'
-        ); //jadi tidak hanya back ke halman admin tpi juga ngasih info beerhasil
+        ); 
 
-        $this->assertDatabaseHas('kamar_kosts', [ //apakah benar data tersimpan di DB
+        $this->assertDatabaseHas('kamar_kosts', [ 
             'id_kost' => $data['kost']->id, //ambil id otomatis dari data kost yg dibuat diawal
             'nama_kamar' => 'Kamar Jelita',
             'nomor_kamar' => '01',
             'ukuran_kamar' => '3x3 meter',
         ]);
 
-        $kamar = KamarKost::where( //mengambil data kamar yg sdh tersimpan
+        $kamar = KamarKost::where( //mengambil data kamar yg sdh tersimpan (memastikan terhubung)
             'id_kost',
             $data['kost']->id
         )->firstOrFail(); // mencari data pertama yg ditemukan kemudian disimpan dlm var kamar
